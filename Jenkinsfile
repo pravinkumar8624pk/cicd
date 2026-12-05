@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    options {
+    disableConcurrentBuilds()
+    }
+
     environment {
         APP_HOST = '13.201.223.226'
         APP_USER = 'deploy'

@@ -2,29 +2,15 @@
 pipeline {
     agent any
 
+    environment {
+        APP_HOST = '13.201.223.226'
+        APP_USER = 'deploy'
+    }
+
     stages {
-
-        stage('Git Checkout') {
-            steps {
-                echo 'Downloading source code'
-            }
-        }
-
         stage('Build') {
             steps {
-                sh 'mvn clean compile'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                sh 'mvn test'
-            }
-        }
-
-        stage('Package') {
-            steps {
-                sh 'mvn package'
+                sh 'mvn clean package'
             }
         }
 
@@ -33,15 +19,26 @@ pipeline {
                 archiveArtifacts artifacts: 'target/*.jar'
             }
         }
+
+        stage('Deploy') {
+            steps {
+                sshagent(credentials: ['app-server-ssh']) {
+                    sh '''
+                        JAR=$(find target -maxdepth 1 -name '*.jar' | head -n 1)
+                        scp "$JAR" ${APP_USER}@${APP_HOST}:/opt/app/app.jar
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'CI Pipeline Successfully Completed!'
+            echo 'CI/CD Pipeline Successfully Completed!'
         }
-
         failure {
-            echo 'CI Pipeline Failed!'
+            echo 'CI/CD Pipeline Failed!'
         }
     }
 }
+

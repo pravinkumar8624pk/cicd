@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        APP_HOST = '13.201.223.226'
+        APP_HOST = '65.2.123.131'
         APP_USER = 'deploy'
     }
 
@@ -26,7 +26,7 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sshagent(credentials: ['app-server-ssh']) {
+                sshagent(credentials: ['cd-server-ssh']) {
                     sh '''
                         JAR=$(find target -maxdepth 1 -name '*.jar' | head -n 1)
                         scp "$JAR" ${APP_USER}@${APP_HOST}:/opt/app/app.jar
